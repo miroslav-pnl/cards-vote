@@ -45,14 +45,24 @@
     return svg;
   }
 
+  // גודל הדף להדפסה נקבע לפי גודל הכרטיס (A5: שניים בדף לרוחב, A4: אחד בדף לאורך)
+  var pageStyle = document.createElement('style');
+  document.head.appendChild(pageStyle);
+
   function render() {
-    var count = Math.max(2, Math.min(40, parseInt(document.getElementById('count').value, 10) || 40));
+    OY.setCardSize(document.getElementById('size').value);
+    var per = C.perSheet;
+    pageStyle.textContent = '@page { size: A4 ' + (per === 2 ? 'landscape' : 'portrait') + '; margin: 0; }';
+    document.getElementById('sizeNote').textContent = per === 2
+      ? 'כל דף A4 מודפס לרוחב ומכיל שני כרטיסים בגודל A5. גוזרים לאורך הקו המקווקו באמצע.'
+      : 'כל דף A4 מודפס לאורך ומכיל כרטיס אחד, בלי גזירה. הסמן גדול יותר (17 ס"מ), ולכן נקלט ממרחק גדול יותר.';
+    var count = Math.max(1, Math.min(40, parseInt(document.getElementById('count').value, 10) || 40));
     var setName = OY.ACTIVE_SET;
     var root = document.getElementById('sheets');
     root.innerHTML = '';
     var sheet;
     for (var k = 1; k <= count; k++) {
-      if (k % 2 === 1) { sheet = document.createElement('div'); sheet.className = 'sheet'; root.appendChild(sheet); }
+      if ((k - 1) % per === 0) { sheet = document.createElement('div'); sheet.className = 'sheet' + (per === 1 ? ' portrait' : ''); root.appendChild(sheet); }
       var card = document.createElement('div');
       card.className = 'card';
       card.appendChild(cardSVG(setName, k));
@@ -63,6 +73,7 @@
   }
 
   document.getElementById('count').addEventListener('change', render);
+  document.getElementById('size').addEventListener('change', render);
   document.getElementById('print').addEventListener('click', function () { window.print(); });
   render();
 })();

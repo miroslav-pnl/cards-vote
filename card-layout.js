@@ -1,18 +1,21 @@
 /*
  * מידות הכרטיס במילימטרים. משותף למחולל הכרטיסים (cards.html) ולבדיקות הסינתטיות,
  * כדי שהבדיקות יבדקו בדיוק את מה שמודפס.
+ * הסורק לא תלוי בגודל: אותו סמן מזוהה בכל גודל הדפסה.
  */
 (function (root) {
   var OY = root.OY = root.OY || {};
 
+  OY.CARD_SIZES = {
+    // A5: שני כרטיסים בדף A4 לרוחב. קל להחזיק ולסובב.
+    A5: { label: 'A5 (שני כרטיסים בדף)', perSheet: 2, width: 148, height: 210, marker: 120, letterSize: 8, letterInset: 4, numberSize: 5 },
+    // A4: כרטיס אחד בדף A4 לאורך. סמן גדול פי 1.4, ולכן טווח ארוך יותר.
+    A4: { label: 'A4 (כרטיס אחד בדף)', perSheet: 1, width: 210, height: 297, marker: 170, letterSize: 10, letterInset: 5, numberSize: 7 }
+  };
+
   OY.CARD = {
-    width: 148,          // A5 לאורך
-    height: 210,
-    marker: 120,         // צלע הסמן כולל המסגרת השחורה
-    letterSize: 8,       // גובה האות (מ"מ). קטנה בכוונה: שהשכנים לא יקראו בקלות
-    letterInset: 4,      // מרווח בין שפת הכרטיס לאות
+    size: 'A5',
     letterGray: '#8a8a8a',
-    numberSize: 5,
     // אות בכל צד: [x, y, סיבוב במעלות] ביחס לכרטיס כשהאות A למעלה
     letterSlots: function () {
       var c = OY.CARD, w = c.width, h = c.height, i = c.letterInset;
@@ -24,4 +27,12 @@
       };
     }
   };
+
+  OY.setCardSize = function (name) {
+    var s = OY.CARD_SIZES[name] || OY.CARD_SIZES.A5;
+    for (var k in s) OY.CARD[k] = s[k];
+    OY.CARD.size = OY.CARD_SIZES[name] ? name : 'A5';
+  };
+
+  OY.setCardSize('A5');
 })(typeof self !== 'undefined' ? self : this);

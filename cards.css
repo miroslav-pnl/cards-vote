@@ -1,5 +1,3 @@
-@page { size: A4 landscape; margin: 0; }
-
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #e9ecef; color: #1d2329; }
 header { max-width: 760px; margin: 0 auto; padding: 24px 20px 8px; line-height: 1.6; }
@@ -17,7 +15,10 @@ button { font-size: 1rem; padding: 10px 18px; border: 0; border-radius: 8px; bac
 .sheet:last-child { page-break-after: auto; break-after: auto; }
 .card { width: 148.5mm; height: 210mm; position: relative; }
 .card + .card { border-left: 0.2mm dashed #c8c8c8; }
-.card svg { display: block; width: 148mm; height: 210mm; }
+.card svg { display: block; }
+.sheet.portrait { width: 210mm; height: 297mm; }
+.sheet.portrait .card { width: 210mm; height: 297mm; }
+.controls select { font-size: 1rem; padding: 4px; }
 
 @media print {
   body { background: #fff; }
