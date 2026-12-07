@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>כרטיסי הצבעה – הדפסה</title>
+<link rel="stylesheet" href="css/cards.css">
+</head>
+<body>
+<header class="no-print">
+  <h1>כרטיסי הצבעה להדפסה</h1>
+  <p>כל דף A4 (לרוחב) מכיל שני כרטיסים בגודל A5. גוזרים לאורך הקו המקווקו באמצע.</p>
+  <ul>
+    <li>בחלון ההדפסה: <b>פריסה לרוחב</b>, <b>שוליים: ללא</b>, <b>קנה מידה: 100% (גודל בפועל)</b>, ולסמן <b>גרפיקת רקע</b>.</li>
+    <li>מומלץ "שמירה כ-PDF" ואז להדפיס על נייר עבה (160 גרם ומעלה) או למנֵּן (למינציה) עם ציפוי מט. ציפוי מבריק מחזיר אור ומקשה על הזיהוי.</li>
+    <li>הכרטיסים לא מקושרים לשום תלמיד. מחלקים אותם באקראי בתחילת כל שיעור.</li>
+  </ul>
+  <div class="controls">
+    <label>כמה כרטיסים: <input id="count" type="number" min="2" max="40" step="2" value="40"></label>
+    <button id="print" type="button">הדפסה / שמירה כ-PDF</button>
+  </div>
+  <p class="small" id="setinfo"></p>
+</header>
+<main id="sheets"></main>
+<script src="js/markers.js"></script>
+<script src="js/card-layout.js"></script>
+<script src="js/cards.js"></script>
+</body>
+</html>

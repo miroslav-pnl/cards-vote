@@ -1,0 +1,48 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow-x: hidden; background: #111; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+[hidden] { display: none !important; }
+button { font: inherit; border: 0; border-radius: 10px; padding: 12px 16px; background: #333; color: #fff; cursor: pointer; touch-action: manipulation; }
+button.primary { background: #1f9d4c; font-weight: 700; }
+button.big { width: 100%; padding: 16px; font-size: 1.15rem; }
+button.link { background: none; color: #9aa4ad; text-decoration: underline; padding: 8px 0; }
+.error { color: #ff8a80; }
+.note { color: #b8c0c8; font-size: .92rem; line-height: 1.5; }
+
+.screen { min-height: 100%; }
+#setup, #summary { max-width: 520px; margin: 0 auto; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); }
+.field { display: block; margin: 16px 0; font-size: 1.05rem; }
+.field input, .field select { display: block; width: 100%; margin-top: 6px; padding: 12px; font-size: 1.1rem; border-radius: 8px; border: 1px solid #555; background: #222; color: #fff; }
+
+#scan { display: flex; flex-direction: column; height: 100%; }
+#stage { position: relative; flex: 1; min-height: 0; background: #000; overflow: hidden; }
+#video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#video { object-fit: contain; }
+#topbar {
+  position: absolute; top: 0; inset-inline: 0; display: flex; gap: 14px; align-items: center; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: linear-gradient(#000c, #0000); font-weight: 700;
+}
+#captured { font-size: 1.25rem; }
+#captured.over { color: #ffcc66; }
+.perf { font-size: .75rem; color: #9aa4ad; font-weight: 400; direction: ltr; }
+
+#panel { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); background: #181818; }
+#tallies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tally { background: #242424; border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0; }
+.tally .letter { font-weight: 800; font-size: 1.1rem; color: #9aa4ad; }
+.tally .num { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+.tally .adj { font-size: .75rem; color: #ffcc66; min-height: 1em; }
+.tally .btns { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
+.tally .btns button { padding: 8px 0; flex: 1; min-width: 0; min-height: 40px; font-size: 1.1rem; }
+.actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.actions button { flex: 1; }
+
+.sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sum-grid div { background: #242424; border-radius: 10px; padding: 12px 4px; text-align: center; font-size: 1.6rem; font-weight: 800; }
+.sum-grid small { display: block; font-size: .9rem; color: #9aa4ad; }
+#history { padding-inline-start: 22px; line-height: 1.8; color: #d0d6dc; }
+
+@media (orientation: landscape) and (max-height: 600px) {
+  #scan { flex-direction: row; }
+  #panel { width: 290px; overflow-y: auto; padding-top: calc(8px + env(safe-area-inset-top)); }
+  #tallies { grid-template-columns: repeat(2, 1fr); }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111">
+<!-- connect-src 'none': הדף לא יכול לשלוח שום בקשת רשת (fetch/XHR/WebSocket). תמונות לא יוצאות מהטלפון. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'none'">
+<title>סורק כרטיסים</title>
+<link rel="stylesheet" href="css/scan.css">
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <h1>סורק כרטיסים</h1>
+  <label class="field">כמה תלמידים בכיתה?
+    <input id="nStudents" type="number" inputmode="numeric" min="1" max="40" value="30">
+  </label>
+  <label class="field">איכות מצלמה
+    <select id="quality">
+      <option value="max" selected>מקסימלית (מומלץ: נדרשת לשורות רחוקות, 7–8 מטר)</option>
+      <option value="1080">רגילה, 1080p (מהירה יותר, עד כ-6 מטר)</option>
+    </select>
+  </label>
+  <button id="start" class="primary big" type="button">פתיחת מצלמה</button>
+  <p class="note">התמונה מעובדת רק בזיכרון של הטלפון. שום תמונה לא נשמרת ולא נשלחת. נשמרות רק ספירות.</p>
+  <p class="note">החזיקו את הטלפון לרוחב, וכוונו כך שכל הכרטיסים ייכנסו לתמונה.</p>
+  <p id="setupError" class="error" hidden></p>
+  <details class="note">
+    <summary>בדיקה בלי מצלמה (תמונה מהמכשיר)</summary>
+    <p>אפשר לבחור תמונה של כרטיסים כדי לבדוק את הזיהוי. גם היא מעובדת רק בזיכרון ולא נשמרת.</p>
+    <input id="imageFile" type="file" accept="image/*">
+  </details>
+</section>
+
+<section id="scan" class="screen" hidden>
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+    <div id="topbar">
+      <span id="qLabel">שאלה 1</span>
+      <span id="captured">נקלטו 0 מתוך 30</span>
+      <span id="perf" class="perf"></span>
+    </div>
+  </div>
+  <div id="panel">
+    <div id="tallies"></div>
+    <div class="actions">
+      <button id="finish" class="primary" type="button">סיים שאלה</button>
+    </div>
+  </div>
+</section>
+
+<section id="summary" class="screen" hidden>
+  <h2 id="sumTitle">שאלה 1: סיכום</h2>
+  <div id="sumTallies" class="sum-grid"></div>
+  <p id="sumTotal"></p>
+  <div class="actions">
+    <button id="next" class="primary big" type="button">שאלה הבאה</button>
+    <button id="resume" type="button">חזרה לסריקה של השאלה הזו</button>
+  </div>
+  <h3>שאלות קודמות</h3>
+  <ol id="history"></ol>
+  <button id="clearHistory" class="link" type="button">ניקוי היסטוריה</button>
+</section>
+
+<canvas id="grab" hidden></canvas>
+<script src="js/markers.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/scan.js"></script>
+</body>
+</html>

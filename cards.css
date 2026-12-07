@@ -1,0 +1,28 @@
+@page { size: A4 landscape; margin: 0; }
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #e9ecef; color: #1d2329; }
+header { max-width: 760px; margin: 0 auto; padding: 24px 20px 8px; line-height: 1.6; }
+h1 { margin: 0 0 8px; font-size: 1.6rem; }
+.controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.controls input { width: 5em; font-size: 1rem; padding: 4px; }
+button { font-size: 1rem; padding: 10px 18px; border: 0; border-radius: 8px; background: #1f7a3a; color: #fff; cursor: pointer; }
+.small { font-size: .85rem; color: #5b6570; }
+
+#sheets { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 16px 0 40px; }
+.sheet {
+  width: 297mm; height: 210mm; background: #fff; display: flex; direction: ltr;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15); page-break-after: always; break-after: page; overflow: hidden;
+}
+.sheet:last-child { page-break-after: auto; break-after: auto; }
+.card { width: 148.5mm; height: 210mm; position: relative; }
+.card + .card { border-left: 0.2mm dashed #c8c8c8; }
+.card svg { display: block; width: 148mm; height: 210mm; }
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none; }
+  #sheets { padding: 0; gap: 0; display: block; }
+  .sheet { box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
