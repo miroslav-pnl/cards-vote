@@ -19,26 +19,51 @@
   var history = [];
   try { history = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { history = []; }
 
-  // ---------- Worker ----------
-  var worker = new Worker('scan-worker.js');
-  var workerReady = false;
-  worker.onmessage = function (e) {
+  // ---------- Workers ----------
+  // שני Workers במקביל (בטלפון עם 4 ליבות ומעלה): בזמן שאחד מעבד פריים, השני כבר מעבד את הבא.
+  // התוצאות מוחלות לפי סדר הפריימים (seq), כדי ש"3 פריימים רצופים" יישאר נכון.
+  var NW = (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1;
+  var workers = [];
+  var seqOut = 0, seqApply = 0, pending = {};
+
+  function applyResult(m) {
+    state.ms = state.ms * 0.8 + m.ms * 0.2;
+    state.frames++;
+    state.last = m.markers; state.lastW = m.width; state.lastH = m.height;
+    state.tracker.update(m.markers);
+    renderCounts();
+    drawOverlay();
+  }
+
+  function onWorkerMessage(w, e) {
     var m = e.data;
-    if (m.type === 'ready') { workerReady = true; return; }
+    if (m.type === 'ready') { w.ready = true; return; }
     if (m.type === 'error') { console.error(m.message); return; }
     if (m.type === 'result') {
-      state.busy = false; // הפריים הקודם כבר לא מוחזק בשום מקום ונאסף ע"י הדפדפן
-      if (!state.running) return;
-      state.ms = state.ms * 0.8 + m.ms * 0.2;
-      state.frames++;
-      state.last = m.markers; state.lastW = m.width; state.lastH = m.height;
-      state.tracker.update(m.markers);
-      renderCounts();
-      drawOverlay();
+      w.busy = false; // הפריים כבר לא מוחזק בשום מקום ונאסף ע"י הדפדפן
+      pending[m.seq] = state.running ? m : { skip: true };
+      while (pending[seqApply]) {
+        var r = pending[seqApply];
+        delete pending[seqApply];
+        seqApply++;
+        if (!r.skip && state.running) applyResult(r);
+      }
     }
-  };
-  worker.onerror = function (e) { showSetupError('טעינת רכיב הזיהוי נכשלה. צריך חיבור לאינטרנט בפתיחה הראשונה. (' + (e.message || '') + ')'); };
-  worker.postMessage({ type: 'init', set: OY.ACTIVE_SET });
+  }
+
+  for (var wi = 0; wi < NW; wi++) {
+    (function () {
+      var w = { ready: false, busy: false, worker: new Worker('scan-worker.js') };
+      w.worker.onmessage = function (e) { onWorkerMessage(w, e); };
+      w.worker.onerror = function (e) { showSetupError('טעינת רכיב הזיהוי נכשלה. צריך חיבור לאינטרנט בפתיחה הראשונה. (' + (e.message || '') + ')'); };
+      w.worker.postMessage({ type: 'init', set: OY.ACTIVE_SET });
+      workers.push(w);
+    })();
+  }
+  function freeWorker() {
+    for (var i = 0; i < workers.length; i++) if (workers[i].ready && !workers[i].busy) return workers[i];
+    return null;
+  }
 
   // ---------- מסכים ----------
   function show(id) {
@@ -99,20 +124,27 @@
     return s.videoWidth !== undefined ? [s.videoWidth, s.videoHeight] : [s.width, s.height];
   }
 
+  var lastVideoTime = -1;
   function tick() {
     if (!state.running) return;
     requestAnimationFrame(tick);
-    if (state.busy || !workerReady) return;
+    var wk = freeWorker();
+    if (!wk) return;
     var s = state.source;
-    if (s.readyState !== undefined && s.readyState < 2) return;
+    if (s.readyState !== undefined) {
+      if (s.readyState < 2) return;
+      // לא שולחים את אותו פריים וידאו פעמיים (אחרת "3 רצופים" היה נספר על פריים אחד)
+      if (s.currentTime === lastVideoTime) return;
+      lastVideoTime = s.currentTime;
+    }
     var wh = sourceSize(), w = wh[0], h = wh[1];
     if (!w || !h) return;
     if (grab.width !== w || grab.height !== h) { grab.width = w; grab.height = h; }
     gctx.drawImage(s, 0, 0, w, h);
     var img = gctx.getImageData(0, 0, w, h);
-    state.busy = true;
-    // מעבירים את הבאפר ל-Worker בלי העתקה. אחרי העיבוד הוא חוזר ונדרס בפריים הבא.
-    worker.postMessage({ type: 'frame', width: w, height: h, buffer: img.data.buffer }, [img.data.buffer]);
+    wk.busy = true;
+    // מעבירים את הבאפר ל-Worker בלי העתקה ובלי לשמור עותק.
+    wk.worker.postMessage({ type: 'frame', seq: seqOut++, expected: state.n, width: w, height: h, buffer: img.data.buffer }, [img.data.buffer]);
   }
 
   function beginScanning() {
@@ -201,7 +233,8 @@
     cap.classList.toggle('over', t > state.n);
     $('qLabel').textContent = 'שאלה ' + state.q;
     var wh = sourceSize();
-    $('perf').textContent = state.frames ? (wh[0] + '×' + wh[1] + ' · ' + Math.round(state.ms) + 'ms') : '';
+    var fps = state.frames / Math.max(0.001, (performance.now() - state.t0) / 1000);
+    $('perf').textContent = state.frames ? (wh[0] + '×' + wh[1] + ' · ' + Math.round(state.ms) + 'ms · ' + fps.toFixed(1) + ' fps · ×' + NW) : '';
   }
 
   // ---------- סיום שאלה / היסטוריה ----------

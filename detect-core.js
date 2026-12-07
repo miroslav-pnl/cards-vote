@@ -36,8 +36,9 @@
    *   smooth: החלקה קלה של התמונה לפני הסף (מוריד רעש חיישן)
    *   k: רדיוס החלון של הסף המקומי (1..15), t: כמה כהה מהסביבה פיקסל צריך להיות
    */
+  // המעבר המקורי של הספרייה ({smooth:0,k:2,t:7}) הוסר: בבדיקה הוא אף פעם לא מצא כרטיס
+  // שהמעברים האחרים פספסו ב-6 מטר, ועלה כשליש מזמן העיבוד (tests/profile.mjs).
   OY.DEFAULT_PASSES = [
-    { smooth: 0, k: 2, t: 7 },
     { smooth: 1, k: 4, t: 9 },
     { smooth: 1, k: 10, t: 12 }
   ];
@@ -58,10 +59,12 @@
       det.homography = new CV.Image(49, 49, new Uint8ClampedArray(49 * 49));
     }
 
-    function detectRaw(image) {
+    // expected: כמה כרטיסים צפויים (מספר התלמידים). אם כבר נמצאו כולם, מדלגים על שאר המעברים.
+    function detectRaw(image, expected) {
       CV.grayscale(image, det.grey);
-      var smoothed = false, out = [];
+      var smoothed = false, out = [], seen = {}, nSeen = 0;
       for (var p = 0; p < passes.length; p++) {
+        if (expected && nSeen >= expected) break;
         var ps = passes[p], src = det.grey;
         if (ps.smooth) {
           if (!smoothed) { CV.stackBoxBlur(det.grey, greyS, 1); greyS.width = w; greyS.height = h; smoothed = true; }
@@ -72,17 +75,19 @@
         var cands = det.findCandidates(contours, image.width * 0.01, 0.05, 10);
         cands = det.clockwiseCorners(cands);
         cands = det.notTooNear(cands, 10);
-        out = out.concat(det.findMarkers(det.grey, cands, 49));
+        var found = det.findMarkers(det.grey, cands, 49);
+        for (var f = 0; f < found.length; f++) if (!seen[found[f].id]) { seen[found[f].id] = true; nSeen++; }
+        out = out.concat(found);
       }
       return out;
     }
 
     return {
       setName: setName,
-      // image = {width, height, data: RGBA}
-      detect: function (image) {
+      // image = {width, height, data: RGBA}; expected (לא חובה) = מספר התלמידים
+      detect: function (image, expected) {
         ensureBuffers(image.width, image.height);
-        var raw = detectRaw(image);
+        var raw = detectRaw(image, expected);
         var byCard = {};
         for (var i = 0; i < raw.length; i++) {
           var m = raw[i];

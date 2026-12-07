@@ -16,11 +16,11 @@ self.onmessage = function (e) {
     var t0 = performance.now();
     var markers = [];
     try {
-      markers = detector.detect({ width: msg.width, height: msg.height, data: new Uint8ClampedArray(msg.buffer) });
+      markers = detector.detect({ width: msg.width, height: msg.height, data: new Uint8ClampedArray(msg.buffer) }, msg.expected);
     } catch (err) {
       self.postMessage({ type: 'error', message: String(err) });
     }
     // לא שומרים שום הפניה לפיקסלים. אחרי השורה הזו הפריים משתחרר מהזיכרון.
-    self.postMessage({ type: 'result', markers: markers, ms: performance.now() - t0, width: msg.width, height: msg.height });
+    self.postMessage({ type: 'result', seq: msg.seq, markers: markers, ms: performance.now() - t0, width: msg.width, height: msg.height });
   }
 };
