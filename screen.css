@@ -1,0 +1,69 @@
+/* מסך מקרן: רקע בהיר וטקסט גדול. מקרנים בכיתה מוארת מחווירים רקע כהה. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  color: #14191f;
+  background: #fff;
+  line-height: 1.35;
+}
+[hidden] { display: none !important; }
+button {
+  font: inherit; font-size: 1rem; padding: 10px 18px; border-radius: 10px;
+  border: 2px solid #c9d1d9; background: #f4f6f8; color: #14191f; cursor: pointer;
+}
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: #1f7a3a; border-color: #1f7a3a; color: #fff; font-weight: 700; }
+button.link { background: none; border: none; color: #5b6570; text-decoration: underline; }
+.muted { color: #5b6570; }
+.small { font-size: .9rem; }
+.error { color: #b3261e; font-weight: 600; }
+kbd { border: 1px solid #c9d1d9; border-radius: 4px; padding: 0 5px; font-family: inherit; background: #f4f6f8; }
+
+/* ---------- הגדרות ---------- */
+.setup { max-width: 620px; margin: 0 auto; padding: 32px 20px; }
+.setup h1 { margin-top: 0; }
+.field { display: block; margin: 18px 0; font-weight: 600; }
+.field input { display: block; margin-top: 6px; font-size: 1.2rem; padding: 8px 10px; width: 120px; }
+.setup .primary { font-size: 1.2rem; padding: 14px 28px; margin: 8px 0 20px; }
+.help { margin-top: 24px; font-size: .95rem; }
+
+/* ---------- תצוגה ---------- */
+.show {
+  min-height: 100vh; display: flex; flex-direction: column;
+  padding: 3vh 5vw 2vh;
+}
+.qhead { display: flex; gap: 2vw; align-items: center; font-size: clamp(16px, 2.2vw, 30px); color: #5b6570; }
+.badge { background: #fff3cd; color: #6b4e00; border-radius: 8px; padding: 2px 12px; font-weight: 600; }
+.qtext { font-size: clamp(26px, min(4.4vw, 7vh), 68px); margin: 1.5vh 0 2.5vh; line-height: 1.2; }
+
+.options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.6vh; flex: 1; }
+.options li { display: flex; align-items: center; gap: 2vw; }
+.letter {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: clamp(40px, min(5.5vw, 8.5vh), 90px); height: clamp(40px, min(5.5vw, 8.5vh), 90px);
+  border-radius: 14px; background: #14191f; color: #fff;
+  font-size: clamp(22px, min(3.4vw, 5.4vh), 56px); font-weight: 800;
+}
+.letter.small { width: 40px; height: 40px; font-size: 22px; border-radius: 8px; }
+.obody { flex: 1; min-width: 0; }
+.otext { font-size: clamp(20px, min(3.3vw, 5vh), 52px); font-weight: 600; }
+
+.barwrap { display: flex; align-items: center; gap: 1.5vw; margin-top: .6vh; height: clamp(20px, min(3.2vw, 4.4vh), 50px); }
+.bar { height: 100%; background: #1f7a3a; border-radius: 6px; transition: width .6s ease; max-width: 75%; }
+.blabel { font-size: clamp(18px, min(2.8vw, 4.4vh), 46px); font-weight: 800; white-space: nowrap; color: #1f7a3a; }
+
+.note { font-size: clamp(16px, 2vw, 28px); color: #5b6570; min-height: 1.4em; margin: 2vh 0 1vh; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; opacity: .55; transition: opacity .2s; }
+.toolbar:hover, .toolbar:focus-within { opacity: 1; }
+
+/* ---------- הזנת ספירה ---------- */
+dialog { border: none; border-radius: 16px; padding: 24px 28px; max-width: 520px; width: 92vw; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(20,25,31,.55); }
+dialog h3 { margin-top: 0; }
+.entry-fields { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.entry-fields label { display: flex; align-items: center; gap: 12px; }
+.entry-fields input { width: 80px; font-size: 1.3rem; padding: 6px 8px; text-align: center; }
+.etext { color: #5b6570; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row { display: flex; gap: 10px; margin-top: 12px; }

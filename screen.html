@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'self': הדף טוען רק את lesson.json מאותו אתר. שום נתון לא נשלח החוצה. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+<title>מסך מקרן</title>
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+
+<section id="setup" class="setup">
+  <h1>מסך מקרן</h1>
+  <p id="lessonInfo" class="muted">טוען את קובץ השאלות…</p>
+  <label class="field">כמה תלמידים בכיתה?
+    <input id="nStudents" type="number" inputmode="numeric" min="1" max="40" value="30">
+  </label>
+  <button id="start" class="primary" type="button" disabled>התחלת שיעור</button>
+  <details class="muted">
+    <summary>קובץ שאלות אחר (מהמחשב)</summary>
+    <p>בוחרים קובץ JSON באותו מבנה של <code>lesson.json</code>. הקובץ נקרא רק בדפדפן הזה.</p>
+    <input id="lessonFile" type="file" accept=".json,application/json">
+  </details>
+  <p id="setupError" class="error" hidden></p>
+  <div class="help muted">
+    <b>מקשים:</b> חץ שמאלה = הבאה, חץ ימינה = הקודמת, <kbd>E</kbd> = הזנת ספירה, <kbd>R</kbd> = חשוף/הסתר, <kbd>F</kbd> = מסך מלא
+  </div>
+</section>
+
+<section id="show" class="show" hidden>
+  <header class="qhead">
+    <span id="qNum"></span>
+    <span id="qBadge" class="badge" hidden>שאלה אישית: התשובות לא יוצגו</span>
+  </header>
+  <h2 id="qText" class="qtext"></h2>
+  <ol id="options" class="options"></ol>
+  <p id="note" class="note"></p>
+
+  <nav class="toolbar">
+    <button id="prev" type="button">→ הקודמת</button>
+    <button id="enter" type="button">הזנת ספירה (E)</button>
+    <button id="reveal" class="primary" type="button">חשוף (R)</button>
+    <button id="next" type="button">הבאה ←</button>
+    <button id="full" type="button" title="מסך מלא (F)">⛶</button>
+    <button id="toSetup" class="link" type="button">הגדרות</button>
+  </nav>
+</section>
+
+<dialog id="entry">
+  <form method="dialog" id="entryForm">
+    <h3>ספירה מהסורק</h3>
+    <p class="muted small">המספרים מוסתרים בנקודות, כדי שהכיתה לא תראה אותם לפני החשיפה.</p>
+    <div id="entryFields" class="entry-fields"></div>
+    <p id="entrySum" class="small"></p>
+    <div class="row">
+      <button id="entrySave" class="primary" value="save" type="submit">שמירה</button>
+      <button value="cancel" type="submit" formnovalidate>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="screen.js"></script>
+</body>
+</html>
