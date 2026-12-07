@@ -20,7 +20,7 @@
   try { history = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { history = []; }
 
   // ---------- Worker ----------
-  var worker = new Worker('js/scan-worker.js');
+  var worker = new Worker('scan-worker.js');
   var workerReady = false;
   worker.onmessage = function (e) {
     var m = e.data;
